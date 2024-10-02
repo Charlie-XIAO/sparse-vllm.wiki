@@ -1,1 +1,1 @@
-This is a semester project of [CS243 Advanced Computer Networks](https://github.com/minlanyu/cs243-site/tree/fall2024) at Harvard University.
+**Authors**: [Yao Xiao](https://charlie-xiao.github.io/), [Dagim Gebrie](https://www.linkedin.com/in/dagim-gebrie-11996123b/) | **Supervisor**: Professor [Minlan Yu](https://minlanyu.seas.harvard.edu/)
