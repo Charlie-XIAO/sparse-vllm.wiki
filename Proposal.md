@@ -1,7 +1,3 @@
-# Proposal
-
-**Authors**: [Yao Xiao](https://charlie-xiao.github.io/), [Dagim Gebrie](https://www.linkedin.com/in/dagim-gebrie-11996123b/) | **Supervisor**: Professor [Minlan Yu](https://minlanyu.seas.harvard.edu/)
-
 ## Introduction
 
 As large language models (LLMs) scale and context lengths increase, efficient memory management becomes a critical challenge. The PagedAttenion mechanism proposed by vLLM has significantly reduced memory fragmentation by the virtual memory and paging concept borrowed from operating systems, and is the state-of-the-art serving system for LLM inference nowadays. Another set of techniques was KV cache sparsification which preserves only a subset of KV cache based on certain principles and evict the rest. However, some KV cache sparsification techniques face compatibility issues with vLLM, which will be specified in the following.
