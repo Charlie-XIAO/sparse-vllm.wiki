@@ -1,0 +1,38 @@
+# Proposal
+
+**Authors**: [Yao Xiao](https://charlie-xiao.github.io/), [Dagim Gebrie](https://www.linkedin.com/in/dagim-gebrie-11996123b/) | **Supervisor**: Professor [Minlan Yu](https://minlanyu.seas.harvard.edu/)
+
+## Introduction
+
+As large language models (LLMs) scale and context lengths increase, efficient memory management becomes a critical challenge. The PagedAttenion mechanism proposed by vLLM has significantly reduced memory fragmentation by the virtual memory and paging concept borrowed from operating systems, and is the state-of-the-art serving system for LLM inference nowadays. Another set of techniques was KV cache sparsification which preserves only a subset of KV cache based on certain principles and evict the rest. However, some KV cache sparsification techniques face compatibility issues with vLLM, which will be specified in the following.
+
+## Problem Statement
+
+vLLM divides the KV cache into fixed-size blocks and allocates memory at block level. This minimizes external fragmentation caused by the need to allocate contiguous physical memory for the whole KV cache. Also, in the traditional setup without KV cache sparsification, LLM inference will only increase KV cache without removing KV cache of any existing token, thus no internal fragmentation would occur except for in the final block, which is negligible. However the case if different when KV cache sparsification comes in. Some KV cache sparsification techniques like SnapKV only touches the **prefill** phase (i.e., prompt) so that vLLM *might* be able to allocate blocks directly for the tokens after eviction (by saying *might*, we mean that if the eviction in prefill phase is not greedy, all KV cache still needs to be stored somewhere so the above is just the most ideal case). Many other KV cache sparsification techniques like StreamingLLM and H2O dynamically evicts KV cache also in each (or every few) decode steps, which leads to internal fragmentation. In particular, when evicting one single token, the block it belongs to cannot be freed until all tokens in that block are freed, but the freed memory of that single token cannot be reused in the current vLLM framework, thus leading to more and more *holes* in the blocks, i.e., internal fragmentation. This is an important problem, because lower memory waste directly translates to higher throughput and lower latency.
+
+We imagine that we can reuse the freed memory to reduce internal fragmentation. We observe that the order of tokens in the KV cache may not matter. In particular, the output of the self-attention layer can be expressed as
+
+$$
+q_i=W_Qx_i,\quad k_i=W_Kx_i,\quad v_i=W_Vx_i,\qquad o_i=\sum_{j=1}^i\left(\frac{\exp\left(q_i^\top k_j/\sqrt{H}\right)}{\sum_{t=1}^i\exp\left(q_i^\top k_t/\sqrt{H}\right)}\right)v_j,
+$$
+
+where all those summations are orderless since we just take the next token and compute attention with **all** previous tokens. Then in the simplest case of H2O, where each decoding step generates one new token while greedily evicting one previously cached token with the lowest attention score, we can just replace the evicted KV cache with the newly generated one to fill the hole. In more complicated cases where we possibly evict $m$ tokens every $n$ decoding steps ($m<n$), we will need to record the freed slots and fill newly generated tokens in, and allocate new slots or blocks only when there are no freed slots left. If $m>n$ which means that we may evict more tokens than generated (which I think is a little bit wierd), we may want some kind of more complicated (proactive) copying mechanism to fill the holes (this may be out of scope or infeasible).
+
+## Plan
+
+- **Literature review:** We need to review more KV cache sparsification mechanisms, some of which are complicated (e.g., PyramidKV makes different eviction decisions per layer), so that we can get a better understanding on how (or to which extent) we can solve the internal fragmentation problem. We also need to review the self-attention and KV cache mechanism to make sure that the order of tokens in the KV cache really does not matter, otherwise the currently proposed solution will break and we may need to come up with something else.
+- **Validate the hypothesis:** We need to set up vLLM (in this repository) and implement the naive version of sparsification (that is, without solving internal fragmentation issues) with a chosen type of KV cache sparsification method that is easiest to implement. This will at least touch the scheduler (to determine when eviction should happen), the memory management module (to manage the KV blocks), and the PagedAttention kernel (to record attention scores). Then we need to test the memory waste caused by internal fragmentation on some real world dataset to validate our hypothesis.
+- **Algorithm design and implementation:** On top of the naive version of sparsification, we need to design our algorithm to solve the internal fragmentation problem. This is ideally as described as in the [Problem Statement](#problem-statement) but that cannot be guaranteed to work until we gain more insights into the issue. There could also be technical issues since we essentially need to manipulate KV cache in vLLM at a finer granularity (i.e., per block to per token).
+- **Test and benchmark performance:** For the implemented algorithm we need to write benchmarks and compare with the baseline (i.e., naive implementation). We should hopefully see a remarkable improvement, at least on suitable datasets.
+- **Moving on:** If time permits, we may conduct more thorough benchmarking and analyses. We may also implement for more complicated KV cache sparsification methods (essentially repeating the previous two steps), or at least prove that they benefit from our proposed solution to a certain extent.
+
+## References
+
+- Zefan Cai., Yichi Zhang, Bofei Gao, Yuliang Liu, Tianyu Liu, Keming Lu, Wayne Xiong, Yue Dong, Baobao Chang, Junjie Hu, Wen Xiao. PyramidKV: Dynamic KV Cache Compression based on Pyramidal Information Funneling. https://arxiv.org/abs/2406.02069
+- Suyu Ge, Yunan Zhang, Liyuan Liu, Minjia Zhang, Jiawei Han, Jianfeng Gao. Model Tells You What to Discard: Adaptive KV Cache Compression for LLMs. https://arxiv.org/abs/2310.01801
+- Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica. Efficient Memory Management for Large Language Model Serving with PagedAttention. https://arxiv.org/abs/2309.06180
+- Yuhong Li, Yingbing Huang, Bowen Yang, Bharat Venkitesh, Acyr Locatelli, Hanchen Ye, Tianle Cai, Patrick Lewis, Deming Chen. SnapKV: LLM Knows What You are Looking for Before Generation. https://arxiv.org/abs/2404.14469
+- Zichang Liu, Aditya Desai, Fangshuo Liao, Weitao Wang, Victor Xie, Zhaozhuo Xu, Anastasios Kyrillidis, Anshumali Shrivastava. Scissorhands: Exploiting the Persistence of Importance Hypothesis for LLM KV Cache Compression at Test Time. https://arxiv.org/abs/2305.17118
+- Piotr Nawrot, Adrian Łańcucki, Marcin Chochowski, David Tarjan, Edoardo M. Ponti. Dynamic Memory Compression: Retrofitting LLMs for Accelerated Inference. https://arxiv.org/abs/2403.09636
+- Guangxuan Xiao, Yuandong Tian, Beidi Chen, Song Han, Mike Lewis. Efficient Streaming Language Models with Attention Sinks. https://arxiv.org/abs/2309.17453
+- Zhenyu Zhang, Ying Sheng, Tianyi Zhou, Tianlong Chen, Lianmin Zheng, Ruisi Cai, Zhao Song, Yuandong Tian, Christopher Ré, Clark Barrett, Zhangyang Wang, Beidi Chen. H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models. https://arxiv.org/abs/2306.14048
