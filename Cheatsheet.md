@@ -15,8 +15,9 @@ Install micromamba:
 
 ```bash
 curl -L -O https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
-bash Miniforge3-Linux-x86_64.sh  # Follow the prompts
+bash Miniforge3-Linux-x86_64.sh  # Follow the prompts (Enter, yes, Enter, Enter)
 eval "$(/home/ubuntu/miniforge3/bin/conda shell.bash hook)"
+conda init
 rm Miniforge3-Linux-x86_64.sh
 ```
 
@@ -34,5 +35,6 @@ Install CUDA driver:
 
 ```bash
 sudo apt-get install -y nvidia-open
-nvidia-smi  # Check
+sudo reboot  # You would need to reconnect to the instance after a few seconds
+nvidia-smi  # Check that it worked
 ```
