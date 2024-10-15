@@ -1,7 +1,7 @@
 ## AWS Instance Setup
 
 - Go to the service quotas dashboard then Amazon EC2. Search for "Running On-Demand G and VT instances", then request increase quota to at least 4 vCPUs. *This needs to be done only once.*
-- Go to EC2 dashboard and then launch instance. Give it a name, choose "Ubuntu Server 24.04 LTS (HVM), SSD Volume Type" for the Amazon Machine Image, and use the default x86_64 architecture. For instance type, search for `g4ad.xlarge` or other g-family instances. Select a key pair (see [course infra page](https://github.com/minlanyu/cs243-site/blob/fall2024/infra.md)). Select an existing security group that allows all IPv4 (see course warmup project). Configure storage to 60GiB, and leave other configurations unchanged. Launch the instance.
+- Go to EC2 dashboard and then launch instance. Give it a name, choose "Ubuntu Server 24.04 LTS (HVM), SSD Volume Type" for the Amazon Machine Image, and use the default x86_64 architecture. For instance type, search for `g4dn.xlarge` or other g-family instances, but make sure it uses NVIDIA GPUs (e.g., `g4ad` instances use AMD GPUs). Select a key pair (see [course infra page](https://github.com/minlanyu/cs243-site/blob/fall2024/infra.md)). Select an existing security group that allows all IPv4 (see course warmup project). Configure storage to 60GiB, and leave other configurations unchanged. Launch the instance.
 - Connect to the instance with the RSA key. There is a connect instruction if you click on your instance in AWS and click connect.
 
 Now make sure system dependencies are up to date:
