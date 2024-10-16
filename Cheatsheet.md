@@ -40,12 +40,6 @@ sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
 
-Avoid system being overloaded. This might be increased if the instance has more vCPUs and memory in order to accelerate compilation, but overloading the system may cause wierd compilation errors and OOM errors.
-
-```bash
-export MAX_JOBS=4
-```
-
 Set `CUDA_HOME` for vLLM discovery and make sure `nvcc` compiler is in `PATH`:
 
 ```bash
@@ -61,4 +55,10 @@ Clone the repository and build vLLM. Note that you should currently be in the co
 git clone https://github.com/Charlie-XIAO/sparse-vllm.git
 cd sparse-vllm
 pip install -v -e .  # This can take very long
+```
+
+If there are errors, consider reducing the number of parallelized jobs.
+
+```bash
+export MAX_JOBS=4  # Or even 2 or 1
 ```
