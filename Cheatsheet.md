@@ -1,14 +1,15 @@
-## AWS Instance Setup
+## AWS and vLLM Setup
 
 - Go to the service quotas dashboard then Amazon EC2. Search for "Running On-Demand G and VT instances", then request increase quota to at least 4 vCPUs. *This needs to be done only once.*
 - Go to EC2 dashboard and then launch instance. Give it a name, choose "Ubuntu Server 24.04 LTS (HVM), SSD Volume Type" for the Amazon Machine Image, and use the default x86_64 architecture. For instance type, search for `g4dn.xlarge` or other g-family instances, but make sure it uses NVIDIA GPUs (e.g., `g4ad` instances use AMD GPUs). Select a key pair (see [course infra page](https://github.com/minlanyu/cs243-site/blob/fall2024/infra.md)). Select an existing security group that allows all IPv4 (see course warmup project). Configure storage to 60GiB, and leave other configurations unchanged. Launch the instance.
 - Connect to the instance with the RSA key. There is a connect instruction if you click on your instance in AWS and click connect.
 
-Now make sure system dependencies are up to date:
+Now make sure system dependencies are up-to-date and intall other needed packages:
 
 ```bash
 sudo apt-get update
 sudo apt-get upgrade -y
+sudo apt-get install -y ccache
 ```
 
 Install micromamba:
@@ -37,4 +38,21 @@ Install CUDA driver:
 sudo apt-get install -y nvidia-open
 sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
+```
+
+Set `CUDA_HOME` for vLLM discovery and make sure `nvcc` compiler is in `PATH`:
+
+```bash
+export CUDA_HOME=/usr/local/cuda
+export PATH="${CUDA_HOME}/bin:$PATH"
+nvcc --version  # Check nvcc
+${CUDA_HOME}/bin/nvcc --version  # Check nvcc is in CUDA_HOME
+```
+
+Clone the repository and build vLLM. Note that you should currently be in the conda base environment that is by default activated.
+
+```
+git clone https://github.com/Charlie-XIAO/sparse-vllm.git
+cd sparse-vllm
+pip install -e .
 ```
