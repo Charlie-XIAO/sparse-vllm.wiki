@@ -55,10 +55,5 @@ Clone the repository and build vLLM. Note that you should currently be in the co
 git clone https://github.com/Charlie-XIAO/sparse-vllm.git
 cd sparse-vllm
 pip install -v -e .  # This can take very long
-```
-
-If there are errors, consider reducing the number of parallelized jobs.
-
-```bash
-export MAX_JOBS=4  # Or even 2 or 1
+python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 ```
