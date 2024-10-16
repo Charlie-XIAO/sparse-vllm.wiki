@@ -51,7 +51,7 @@ ${CUDA_HOME}/bin/nvcc --version  # Check nvcc is in CUDA_HOME
 
 Clone the repository and build vLLM. Note that you should currently be in the conda base environment that is by default activated.
 
-```
+```bash
 git clone https://github.com/Charlie-XIAO/sparse-vllm.git
 cd sparse-vllm
 pip install -v -e .  # This can take very long
