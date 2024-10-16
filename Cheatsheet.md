@@ -40,10 +40,10 @@ sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
 
-Avoid system being overloaded (which can cause wierd compilation errors):
+Avoid system being overloaded (which can cause wierd compilation errors). This might be increased if the instance has more CPUs, but defintely not beyond that many. With `g4dn.xlarge` we only have 4 CPUs, so set `MAX_JOBS` to 2:
 
 ```bash
-export MAX_JOBS=6
+export MAX_JOBS=2
 ```
 
 Set `CUDA_HOME` for vLLM discovery and make sure `nvcc` compiler is in `PATH`:
