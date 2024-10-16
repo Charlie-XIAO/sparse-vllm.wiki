@@ -40,6 +40,12 @@ sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
 
+Avoid system being overloaded (which can cause wierd compilation errors):
+
+```bash
+export MAX_JOBS=6
+```
+
 Set `CUDA_HOME` for vLLM discovery and make sure `nvcc` compiler is in `PATH`:
 
 ```bash
