@@ -62,8 +62,8 @@ python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 
 It is required by AWS that the `.pem` key is not publicly viewable, i.e., `chmod 400`. It is possible on Windows via WSL, but when using code editors to connect to remote SSH they in general only refer to paths on the host machine, so we still need some way to achieve this on Windows. Do the following in Powershell:
 
-```powershell
-icacls.exe /PATH/TO/PEM/FILE /reset
-icacls.exe /PATH/TO/PEM/FILE /grant:r "$($env:username):(r)"
-icacls.exe /PATH/TO/PEM/FILE /inheritance:r
+```cmd
+icacls.exe "/PATH/TO/PEM/FILE" /reset
+icacls.exe "/PATH/TO/PEM/FILE" /grant:r "$($env:username):(r)"
+icacls.exe "/PATH/TO/PEM/FILE" /inheritance:r
 ```
