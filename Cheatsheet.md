@@ -58,10 +58,18 @@ nvcc --version  # Check nvcc
 ${CUDA_HOME}/bin/nvcc --version  # Check nvcc is in CUDA_HOME
 ```
 
+Configure `git`:
+
+```bash
+git config --global core.editor vim  # Or other editors you prefer
+git config --global user.name YOUR_USERNAME
+git config --global user.email YOUR_EMAIL
+```
+
 Clone the repository and build vLLM. Note that you should currently be in the conda base environment that is by default activated.
 
 ```bash
-git clone https://github.com/Charlie-XIAO/sparse-vllm.git
+git clone https://github.com/Charlie-XIAO/sparse-vllm.git  # Or use ssh
 cd sparse-vllm
 pip install -v -e .  # This can take very long
 python -c "import vllm; print(vllm.__version__)"  # Validate the installation
