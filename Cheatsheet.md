@@ -4,7 +4,38 @@
 - Go to EC2 dashboard and then launch instance. Give it a name, choose "Ubuntu Server 24.04 LTS (HVM), SSD Volume Type" for the Amazon Machine Image, and use the default x86_64 architecture. For instance type, search for `g4dn.2xlarge` or larger g-family or p-family instances with NVIDIA GPUs. Select a key pair (see [course infra page](https://github.com/minlanyu/cs243-site/blob/fall2024/infra.md)). Select an existing security group that allows all IPv4 (see course warmup project). Configure storage to 60GiB, and leave other configurations unchanged. Launch the instance.
 - Connect to the instance with the RSA key. There is a connect instruction if you click on your instance in AWS and click connect.
 
-Now make sure system dependencies are up-to-date and intall other needed packages:
+<details>
+<summary>CHMOD 400 on Windows</summary>
+<p>
+
+Note that in the connection instructions it requires `chmod 400` to make the key not publicly available. To achieve the equivalent on Windows, do the following in Powershell:
+
+```cmd
+icacls.exe "/PATH/TO/PEM/FILE" /reset
+icacls.exe "/PATH/TO/PEM/FILE" /grant:r "$($env:username):(r)"
+icacls.exe "/PATH/TO/PEM/FILE" /inheritance:r
+```
+
+</p>
+</details>
+
+<details>
+<summary>Connecting VSCode to the server</summary>
+<p>
+
+To connect with VSCode, add the following to the SSH configuration file:
+
+```
+Host aws-ec2-cs243
+    HostName ec2-3-17-72-136.us-east-2.compute.amazonaws.com
+    User ubuntu
+    IdentityFile /PATH/TO/PEM/FILE
+```
+
+</p>
+</details>
+
+Now inside the server, first make sure system dependencies are up-to-date and install other needed packages:
 
 ```bash
 sudo apt-get update
@@ -80,14 +111,4 @@ In addition, install linting dependencies:
 ```bash
 pip install -r requirements-lint.txt
 ./format.sh  # This is the command for linting and formatting the codebase
-```
-
-## CHMOD 400 on Windows
-
-It is required by AWS that the `.pem` key is not publicly viewable, i.e., `chmod 400`. It is possible on Windows via WSL, but when using code editors to connect to remote SSH they in general only refer to paths on the host machine, so we still need some way to achieve this on Windows. Do the following in Powershell:
-
-```cmd
-icacls.exe "/PATH/TO/PEM/FILE" /reset
-icacls.exe "/PATH/TO/PEM/FILE" /grant:r "$($env:username):(r)"
-icacls.exe "/PATH/TO/PEM/FILE" /inheritance:r
 ```
