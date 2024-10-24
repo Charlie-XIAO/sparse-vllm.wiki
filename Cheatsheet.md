@@ -43,8 +43,8 @@ nvidia-smi  # Check that it worked
 Set `CUDA_HOME` for vLLM discovery and make sure `nvcc` compiler is in `PATH`:
 
 ```bash
-export CUDA_HOME=/usr/local/cuda
-export PATH="${CUDA_HOME}/bin:$PATH"
+export CUDA_HOME=/usr/local/cuda  # Add to ~/.bashrc
+export PATH="${CUDA_HOME}/bin:$PATH"  # Add to ~/.bashrc
 nvcc --version  # Check nvcc
 ${CUDA_HOME}/bin/nvcc --version  # Check nvcc is in CUDA_HOME
 ```
