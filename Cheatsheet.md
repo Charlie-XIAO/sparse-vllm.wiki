@@ -65,6 +65,13 @@ pip install -v -e .  # This can take very long
 python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 ```
 
+In addition, install linting dependencies:
+
+```bash
+pip install -r requirements-lint.txt
+./format.sh  # This is the command for linting and formatting the codebase
+```
+
 ## CHMOD 400 on Windows
 
 It is required by AWS that the `.pem` key is not publicly viewable, i.e., `chmod 400`. It is possible on Windows via WSL, but when using code editors to connect to remote SSH they in general only refer to paths on the host machine, so we still need some way to achieve this on Windows. Do the following in Powershell:
