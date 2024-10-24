@@ -10,6 +10,7 @@ Now make sure system dependencies are up-to-date and intall other needed package
 sudo apt-get update
 sudo apt-get upgrade -y
 sudo apt-get install -y ccache
+which ccache  # Confirm that ccache is discoverable
 ```
 
 Install micromamba:
@@ -40,11 +41,17 @@ sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
 
-Set `CUDA_HOME` for vLLM discovery and make sure `nvcc` compiler is in `PATH`:
+Set enviroment variables to (1) let vLLM discover cuda, and (2) use `xformers` backend (and thus disable the `vllm-flash-attn` build from source). You may add the following to `~/.bashrc` then do `source ~/.bashrc` to reload the configurations:
 
 ```bash
-export CUDA_HOME=/usr/local/cuda  # Add to ~/.bashrc
-export PATH="${CUDA_HOME}/bin:$PATH"  # Add to ~/.bashrc
+export CUDA_HOME=/usr/local/cuda
+export PATH="${CUDA_HOME}/bin:$PATH"
+export VLLM_ATTENTION_BACKEND=XFORMERS
+```
+
+You can confirm that vLLM can discover `CUDA_HOME` and make sure `nvcc` compiler is in `PATH` by:
+
+```bash
 nvcc --version  # Check nvcc
 ${CUDA_HOME}/bin/nvcc --version  # Check nvcc is in CUDA_HOME
 ```
