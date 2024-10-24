@@ -1,4 +1,4 @@
-## AWS and vLLM Setup
+## AWS Setup
 
 - Go to the service quotas dashboard then Amazon EC2. Search for "Running On-Demand G and VT instances", then request increase quota to at least 8 vCPUs. *This needs to be done only once.*
 - Go to EC2 dashboard and then launch instance. Give it a name, choose "Ubuntu Server 24.04 LTS (HVM), SSD Volume Type" for the Amazon Machine Image, and use the default x86_64 architecture. For instance type, search for `g5.2xlarge` or larger g-family or p-family instances. Select a key pair (see [course infra page](https://github.com/minlanyu/cs243-site/blob/fall2024/infra.md)). Select an existing security group that allows all IPv4 (see course warmup project). Configure storage to 60GiB, and leave other configurations unchanged. Launch the instance.
@@ -40,6 +40,8 @@ sudo apt-get install -y nvidia-open
 sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
+
+# VLLM Setup
 
 Set enviroment variables to (1) let vLLM discover cuda, and (2) use `xformers` backend (and thus disable the `vllm-flash-attn` build from source). You may add the following to `~/.bashrc` then do `source ~/.bashrc` to reload the configurations:
 
