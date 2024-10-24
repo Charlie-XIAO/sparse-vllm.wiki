@@ -41,7 +41,7 @@ sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
 
-# VLLM Setup
+## VLLM Setup
 
 Set enviroment variables to (1) let vLLM discover cuda, and (2) use `xformers` backend (and thus disable the `vllm-flash-attn` build from source). You may add the following to `~/.bashrc` then do `source ~/.bashrc` to reload the configurations:
 
