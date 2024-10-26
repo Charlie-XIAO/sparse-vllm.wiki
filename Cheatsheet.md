@@ -74,11 +74,12 @@ nvidia-smi  # Check that it worked
 
 ## VLLM Setup
 
-Set enviroment variables to (1) let vLLM discover cuda, and (2) use `xformers` backend (and thus disable the `vllm-flash-attn` build from source). You may add the following to `~/.bashrc` then do `source ~/.bashrc` to reload the configurations:
+Set enviroment variables to (1) let vLLM discover cuda, (2) reduce the number of compilation jobs that run simultaneously (8 jobs and 32GiB memory sometimes gives OOM), and (3) use `xformers` backend (and thus disable the `vllm-flash-attn` build from source). You may add the following to `~/.bashrc` then do `source ~/.bashrc` to reload the configurations:
 
 ```bash
 export CUDA_HOME=/usr/local/cuda
 export PATH="${CUDA_HOME}/bin:$PATH"
+export MAX_JOBS=6
 export VLLM_ATTENTION_BACKEND=XFORMERS
 ```
 
