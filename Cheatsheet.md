@@ -74,12 +74,12 @@ nvidia-smi  # Check that it worked
 
 ## VLLM Setup
 
-Set enviroment variables to (1) let vLLM discover cuda, (2) reduce the number of compilation jobs that run simultaneously (8 jobs and 32GiB memory sometimes gives OOM), (3) use `xformers` backend (and thus disable the `vllm-flash-attn` build from source), and (4) disable build of `_moe_C` because we are at least not using those for now. You may add the following to `~/.bashrc` then do `source ~/.bashrc` to reload the configurations:
+Set enviroment variables to (1) let vLLM discover cuda, (2) reduce the number of compilation jobs that run simultaneously (8 jobs and 32GiB memory sometimes gives OOM, 6 jobs also gives OOM in rare occasions, and 4 jobs is currently safe by my experience), (3) use `xformers` backend (and thus disable the `vllm-flash-attn` build from source), and (4) disable build of `_moe_C` because we are at least not using those for now. You may add the following to `~/.bashrc` then do `source ~/.bashrc` to reload the configurations:
 
 ```bash
 export CUDA_HOME=/usr/local/cuda
 export PATH="${CUDA_HOME}/bin:$PATH"
-export MAX_JOBS=6
+export MAX_JOBS=4
 export VLLM_ATTENTION_BACKEND=XFORMERS
 export DISABLE_MOE_BUILD=1
 ```
