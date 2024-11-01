@@ -108,7 +108,7 @@ pip install -v -e .  # This can take very long, especially on first run
 python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 ```
 
-In addition, install linting dependencies:
+In addition, install development dependencies:
 
 ```bash
 pip install -r requirements-dev.txt
