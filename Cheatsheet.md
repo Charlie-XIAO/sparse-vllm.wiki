@@ -111,6 +111,6 @@ python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 In addition, install linting dependencies:
 
 ```bash
-pip install -r requirements-lint.txt
+pip install -r requirements-dev.txt
 ./format.sh  # This is the command for linting and formatting the codebase
 ```
