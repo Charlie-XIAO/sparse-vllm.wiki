@@ -60,14 +60,14 @@ Install CUDA toolkit:
 wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
 sudo dpkg -i cuda-keyring_1.1-1_all.deb
 sudo apt-get update
-sudo apt-get -y install cuda-toolkit-12-4
+sudo apt-get -y install cuda-toolkit-12-6
 rm cuda-keyring_1.1-1_all.deb
 ```
 
 Install CUDA driver:
 
 ```bash
-sudo apt-get install -y cuda-drivers
+sudo apt-get install -y nvidia-open
 sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
@@ -104,11 +104,6 @@ Clone the repository and build vLLM. Note that you should currently be in the co
 ```bash
 git clone https://github.com/Charlie-XIAO/sparse-vllm.git  # Or use ssh
 cd sparse-vllm
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
-python use_existing_torch.py
-pip install xformers
-pip install -r requirements-build.txt
-pip install -r requirements-dev.txt
-pip install -v -e . --no-build-isolation  # This can take very long
+pip install -v -e .  # This can take very long
 python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 ```
