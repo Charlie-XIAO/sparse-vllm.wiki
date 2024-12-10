@@ -107,3 +107,10 @@ cd sparse-vllm
 pip install -v -e .  # This can take very long
 python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 ```
+
+Finally install the dependencies.
+
+```bash
+pip install -r requirements-dev.txt
+./format.sh  # Lint changed files
+```
