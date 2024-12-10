@@ -1,7 +1,7 @@
 ## AWS Setup
 
 - Go to the service quotas dashboard then Amazon EC2. Search for "Running On-Demand G and VT instances", then request increase quota to at least 8 vCPUs. *This needs to be done only once.*
-- Go to EC2 dashboard and then launch instance. Give it a name, choose "Ubuntu Server 24.04 LTS (HVM), SSD Volume Type" for the Amazon Machine Image, and use the default x86_64 architecture. For instance type, search for `g4dn.2xlarge` or larger g-family or p-family instances with NVIDIA GPUs. Select a key pair (see [course infra page](https://github.com/minlanyu/cs243-site/blob/fall2024/infra.md)). Select an existing security group that allows all IPv4 (see course warmup project). Configure storage to 60GiB, and leave other configurations unchanged. Launch the instance.
+- Go to EC2 dashboard and then launch instance. Give it a name, choose "Ubuntu Server 22.04 LTS (HVM), SSD Volume Type" for the Amazon Machine Image, and use the default x86_64 architecture. For instance type, search for `g4dn.2xlarge` or larger g-family or p-family instances with NVIDIA GPUs. Select a key pair (see [course infra page](https://github.com/minlanyu/cs243-site/blob/fall2024/infra.md)). Select an existing security group that allows all IPv4 (see course warmup project). Configure storage to 60GiB, and leave other configurations unchanged. Launch the instance.
 - Connect to the instance with the RSA key. There is a connect instruction if you click on your instance in AWS and click connect.
 
 <details>
@@ -57,17 +57,17 @@ rm Miniforge3-Linux-x86_64.sh
 Install CUDA toolkit:
 
 ```bash
-wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
 sudo dpkg -i cuda-keyring_1.1-1_all.deb
 sudo apt-get update
-sudo apt-get -y install cuda-toolkit-12-6
+sudo apt-get -y install cuda-toolkit-12-4
 rm cuda-keyring_1.1-1_all.deb
 ```
 
 Install CUDA driver:
 
 ```bash
-sudo apt-get install -y nvidia-open
+sudo apt-get install -y cuda-drivers
 sudo reboot  # You would need to reconnect to the instance after a few seconds
 nvidia-smi  # Check that it worked
 ```
@@ -104,13 +104,10 @@ Clone the repository and build vLLM. Note that you should currently be in the co
 ```bash
 git clone https://github.com/Charlie-XIAO/sparse-vllm.git  # Or use ssh
 cd sparse-vllm
-pip install -v -e .  # This can take very long, especially on first run
-python -c "import vllm; print(vllm.__version__)"  # Validate the installation
-```
-
-In addition, install development dependencies:
-
-```bash
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+python use_existing_torch.py
+pip install -r requirements-build.txt
 pip install -r requirements-dev.txt
-./format.sh  # This is the command for linting and formatting the codebase
+pip install -v -e . --no-build-isolation  # This can take very long
+python -c "import vllm; print(vllm.__version__)"  # Validate the installation
 ```
