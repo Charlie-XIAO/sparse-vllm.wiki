@@ -106,6 +106,7 @@ git clone https://github.com/Charlie-XIAO/sparse-vllm.git  # Or use ssh
 cd sparse-vllm
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
 python use_existing_torch.py
+pip install xformers
 pip install -r requirements-build.txt
 pip install -r requirements-dev.txt
 pip install -v -e . --no-build-isolation  # This can take very long
